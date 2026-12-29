@@ -1,0 +1,3085 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f7f5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="NeuroStep">
+<meta name="description" content="NeuroStep gait monitoring prototype">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/neurostep-192.png">
+<title>NeuroStep</title>
+
+<style>
+:root{
+--bg:#f4f7f4;
+--card:#fff;
+--ink:#17231d;
+--muted:#78857d;
+--line:#e9eeea;
+--green:#23865b;
+--green2:#e8f5ed;
+--blue:#4387c8;
+--blue2:#edf5fc;
+--amber:#d69a36;
+--amber2:#fff5e3;
+--red:#c85d58;
+--shadow:0 8px 26px rgba(31,55,41,.055)
+}
+
+*{box-sizing:border-box}
+
+body{
+margin:0;
+background:var(--bg);
+color:var(--ink);
+font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif
+}
+
+button{font:inherit}
+
+.app{
+max-width:520px;
+margin:auto;
+min-height:100vh;
+padding:env(safe-area-inset-top) 18px calc(92px + env(safe-area-inset-bottom))
+}
+
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:20px 2px 18px
+}
+
+.brand{
+display:flex;
+gap:10px;
+align-items:center;
+font-weight:750;
+letter-spacing:-.5px;
+font-size:19px
+}
+
+.brand-mark{
+width:34px;
+height:34px;
+border-radius:12px;
+background:var(--green);
+display:grid;
+place-items:center;
+color:white;
+font-size:18px
+}
+
+.avatar{
+width:38px;
+height:38px;
+border-radius:50%;
+background:#dcebe1;
+color:#276747;
+display:grid;
+place-items:center;
+font-weight:700
+}
+
+.eyebrow{
+font-size:11px;
+text-transform:uppercase;
+letter-spacing:1.2px;
+color:var(--muted);
+font-weight:700
+}
+
+h1{
+font-size:27px;
+letter-spacing:-1px;
+margin:5px 0 4px
+}
+
+h2{
+font-size:18px;
+margin:0;
+letter-spacing:-.35px
+}
+
+h3{
+font-size:14px;
+margin:0
+}
+
+p{
+margin:0;
+color:var(--muted);
+line-height:1.45;
+font-size:13px
+}
+
+.screen{display:none}
+.screen.active{display:block}
+
+.welcome{margin:6px 0 19px}
+.welcome p{font-size:14px}
+
+.card{
+background:var(--card);
+border:1px solid rgba(225,233,227,.8);
+border-radius:21px;
+padding:17px;
+margin:12px 0;
+box-shadow:var(--shadow)
+}
+
+.row{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:12px
+}
+
+.row-start{
+display:flex;
+align-items:center;
+gap:10px
+}
+
+.status{
+display:inline-flex;
+align-items:center;
+gap:6px;
+background:var(--green2);
+color:#26764f;
+border-radius:30px;
+padding:7px 10px;
+font-size:11px;
+font-weight:700
+}
+
+.dot{
+width:7px;
+height:7px;
+border-radius:50%;
+background:#36a66d
+}
+
+.device-card{padding:15px 17px}
+
+.device-icon{
+width:38px;
+height:38px;
+border-radius:13px;
+background:var(--green2);
+display:grid;
+place-items:center;
+color:var(--green);
+font-size:19px
+}
+
+.risk-card{
+background:linear-gradient(135deg,#fff 0%,#f2faf4 100%);
+padding:19px
+}
+
+.risk-value{
+font-size:29px;
+font-weight:780;
+letter-spacing:-1px;
+color:var(--green);
+margin:9px 0 2px
+}
+
+.risk-meter{
+height:7px;
+border-radius:20px;
+background:#e9eee9;
+overflow:hidden;
+margin:15px 0 8px
+}
+
+.risk-meter span{
+display:block;
+width:0%;
+height:100%;
+background:#4eaa79;
+border-radius:20px
+}
+
+.metric-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:11px
+}
+
+.metric{padding:15px}
+
+.metric .num{
+font-size:25px;
+font-weight:760;
+letter-spacing:-.8px;
+margin:10px 0 2px
+}
+
+.metric small{
+font-size:11px;
+color:var(--muted)
+}
+
+.section-head{
+display:flex;
+align-items:center;
+justify-content:space-between;
+margin:22px 2px 8px
+}
+
+.text-btn{
+border:0;
+background:none;
+color:var(--green);
+font-weight:700;
+font-size:12px;
+padding:8px
+}
+
+.activity-icon{
+width:38px;
+height:38px;
+border-radius:13px;
+background:var(--blue2);
+color:var(--blue);
+display:grid;
+place-items:center;
+font-size:18px
+}
+
+.activity-name{
+font-weight:700;
+font-size:14px
+}
+
+.subline{
+font-size:11px;
+color:var(--muted);
+margin-top:3px
+}
+
+.nav{
+position:fixed;
+z-index:5;
+bottom:0;
+left:50%;
+transform:translateX(-50%);
+width:min(520px,100%);
+padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+background:rgba(255,255,255,.94);
+backdrop-filter:blur(18px);
+border-top:1px solid var(--line);
+display:grid;
+grid-template-columns:repeat(5,1fr)
+}
+
+.nav button{
+border:0;
+background:none;
+color:#929d95;
+display:flex;
+flex-direction:column;
+align-items:center;
+gap:4px;
+padding:5px 0;
+font-size:10px;
+font-weight:650;
+min-height:48px
+}
+
+.nav button .ico{
+font-size:19px;
+line-height:21px
+}
+
+.nav button.active{color:var(--green)}
+
+.sensor-grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:9px;
+margin-top:13px
+}
+
+.sensor{
+background:#f7faf7;
+border:1px solid var(--line);
+border-radius:14px;
+padding:12px 9px
+}
+
+.sensor b{
+font-size:11px;
+color:var(--muted)
+}
+
+.sensor strong{
+display:block;
+font-size:19px;
+margin:5px 0 2px
+}
+
+.bar{
+height:5px;
+background:#e7eee8;
+border-radius:10px;
+margin-top:8px;
+overflow:hidden
+}
+
+.bar i{
+display:block;
+height:100%;
+background:#69b58a;
+border-radius:10px
+}
+
+.tag{
+font-size:10px;
+font-weight:750;
+border-radius:20px;
+padding:6px 9px;
+background:var(--blue2);
+color:#477da9
+}
+
+.tag.green{
+background:var(--green2);
+color:var(--green)
+}
+
+.tag.amber{
+background:var(--amber2);
+color:#a87520
+}
+
+.patient-fields{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px
+}
+
+.patient-fields label{
+display:flex;
+flex-direction:column;
+gap:6px;
+color:var(--muted);
+font-size:12px;
+font-weight:650
+}
+
+.patient-fields input{
+width:100%;
+min-width:0;
+border:1px solid var(--line);
+border-radius:11px;
+padding:11px;
+background:#fbfdfb;
+color:var(--ink);
+font:inherit;
+font-size:14px
+}
+
+.profile-row{
+padding:14px 0;
+border-bottom:1px solid var(--line);
+display:flex;
+justify-content:space-between;
+gap:10px;
+font-size:13px
+}
+
+.profile-row:last-child{border:0}
+
+.primary{
+background:var(--green);
+color:white;
+border:0;
+border-radius:13px;
+padding:13px 16px;
+font-weight:700;
+width:100%;
+margin-top:12px
+}
+
+.muted-note{
+font-size:10px;
+line-height:1.5;
+color:#8b968e;
+margin-top:12px
+}
+
+.session-actions{
+display:flex;
+gap:8px;
+flex-wrap:wrap;
+margin-top:12px
+}
+
+.risk-analysis-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+margin-top:14px
+}
+
+.risk-analysis-metric{
+background:#f7faf7;
+border:1px solid var(--line);
+border-radius:14px;
+padding:12px
+}
+
+.risk-analysis-metric span,
+.risk-analysis-metric strong{
+display:block
+}
+
+.risk-analysis-metric span{
+font-size:11px;
+color:var(--muted)
+}
+
+.risk-analysis-metric strong{
+font-size:14px;
+margin-top:6px
+}
+
+.risk-event{
+padding:11px 0;
+border-bottom:1px solid var(--line)
+}
+
+.risk-event:last-child{border-bottom:0}
+
+.risk-event-title{
+font-size:12px;
+font-weight:700
+}
+
+.risk-event-detail{
+font-size:11px;
+color:var(--muted);
+margin-top:4px
+}
+
+.risk-estimate-row strong{
+max-width:62%;
+text-align:right;
+overflow-wrap:anywhere;
+font-size:12px
+}
+
+.action-btn{
+border:0;
+border-radius:12px;
+padding:11px 14px;
+font-weight:700;
+font-size:12px;
+background:var(--green);
+color:#fff
+}
+
+.action-btn.secondary{
+background:#edf5f7;
+color:#35566b
+}
+
+.action-btn.danger{
+background:#fff0ef;
+color:#bd4d4d
+}
+
+.action-btn:disabled{opacity:.45}
+
+.action-btn.view{
+background:#e8f5ed;
+color:#23865b
+}
+
+.action-btn.download{
+background:#edf5fc;
+color:#356e9b
+}
+
+/* MOTOR STATUS PILLS */
+
+.motor-status{
+display:inline-flex;
+align-items:center;
+justify-content:center;
+min-width:58px;
+padding:6px 13px;
+border-radius:20px;
+font-size:11px;
+font-weight:800;
+letter-spacing:.4px
+}
+
+.motor-status.on{
+background:#e1f4e8;
+color:#187344;
+border:1px solid #b9e5c9
+}
+
+.motor-status.off{
+background:#eef1ef;
+color:#69756e;
+border:1px solid #dce2dd
+}
+
+.motor-status.unknown{
+background:#f3f4f3;
+color:#929b95;
+border:1px solid #e5e8e5
+}
+
+/* DOCTOR CLINICAL INSIGHTS */
+
+.clinical-card{
+border:1px solid #dcebe1;
+background:linear-gradient(145deg,#fff 0%,#f8fcf9 100%)
+}
+
+.clinical-status-line{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:10px;
+padding:13px 0;
+border-bottom:1px solid var(--line)
+}
+
+.clinical-status-line>span{
+font-size:13px;
+color:var(--muted)
+}
+
+.clinical-badge{
+display:inline-flex;
+align-items:center;
+justify-content:center;
+border-radius:20px;
+padding:7px 11px;
+font-size:10px;
+font-weight:800;
+letter-spacing:.4px
+}
+
+.clinical-badge.waiting{
+background:#eef1ef;
+color:#69756e
+}
+
+.clinical-badge.normal{
+background:#e1f4e8;
+color:#187344
+}
+
+.clinical-badge.attention{
+background:#fff2d9;
+color:#a87520
+}
+
+.clinical-badge.assessment{
+background:#fff0ef;
+color:#bd4d4d
+}
+
+.clinical-item{
+padding:12px 0;
+border-bottom:1px solid var(--line)
+}
+
+.clinical-item:last-of-type{border-bottom:0}
+
+.clinical-item span{
+display:block;
+font-size:11px;
+font-weight:750;
+color:#64746a;
+margin-bottom:5px
+}
+
+.clinical-item p{
+font-size:13px;
+color:#35443a;
+line-height:1.5
+}
+
+.clinical-source{
+font-size:10px;
+color:#8b968e;
+margin-top:12px;
+line-height:1.5
+}
+
+.observations-card{
+margin-top:12px;
+border:1px solid #dcebe1;
+background:#fff;
+}
+
+.observation-summary{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+margin:14px 0;
+}
+
+.observation-stat{
+background:#f6faf7;
+border:1px solid var(--line);
+border-radius:12px;
+padding:12px;
+}
+
+.observation-stat span{
+display:block;
+font-size:10px;
+color:var(--muted);
+font-weight:700;
+text-transform:uppercase;
+letter-spacing:.5px;
+}
+
+.observation-stat strong{
+display:block;
+font-size:20px;
+margin-top:5px;
+}
+
+.observation-table-wrap{
+width:100%;
+overflow-x:auto;
+margin-top:12px;
+border:1px solid var(--line);
+border-radius:12px;
+}
+
+.observation-table{
+width:100%;
+min-width:760px;
+border-collapse:collapse;
+font-size:11px;
+}
+
+.observation-table th,
+.observation-table td{
+padding:10px 9px;
+text-align:left;
+border-bottom:1px solid var(--line);
+white-space:nowrap;
+}
+
+.observation-table th{
+background:#f5f8f5;
+color:var(--muted);
+font-size:10px;
+text-transform:uppercase;
+letter-spacing:.4px;
+}
+
+.observation-table tr:last-child td{border-bottom:0}
+
+.observation-empty{
+padding:18px 10px;
+text-align:center;
+color:var(--muted);
+font-size:12px;
+}
+
+/* REALISTIC FOOT PRESSURE MAP */
+
+.sole{
+position:relative;
+width:100%;
+max-width:340px;
+height:430px;
+margin:18px auto;
+border:2px solid #cfe3e7;
+border-radius:48% 48% 43% 43% / 19% 19% 15% 15%;
+background:#f8fcfd;
+}
+
+.sole .sole-front{
+position:absolute;
+top:12px;
+left:0;
+right:0;
+text-align:center;
+font-size:11px;
+font-weight:800;
+color:#7a8b98;
+z-index:2
+}
+
+.sole:after{
+content:'HEEL';
+position:absolute;
+bottom:12px;
+left:0;
+right:0;
+text-align:center;
+font-size:11px;
+font-weight:800;
+color:#7a8b98;
+z-index:2
+}
+
+.sole .fsr{
+position:absolute;
+transform:translate(-50%,-50%);
+width:68px;
+height:58px;
+border:1px solid #c8e1e5;
+background:#e9f7f8;
+border-radius:15px;
+text-align:center;
+padding:8px 3px;
+color:#17374d;
+z-index:3
+}
+
+.sole .fsr b{
+display:block;
+font-size:10px
+}
+
+.sole .fsr strong{
+display:block;
+font-size:18px;
+margin-top:3px
+}
+
+.sole .f1{left:50%;top:21%}
+.sole .f2{left:27%;top:49%}
+.sole .f3{left:50%;top:49%}
+.sole .f4{left:73%;top:49%}
+.sole .f5{left:35%;top:79%}
+.sole .f6{left:65%;top:79%}
+
+.mini-grid{
+display:grid;
+grid-template-columns:1fr;
+gap:8px
+}
+
+.imu-columns{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px
+}
+
+.mini{
+padding:11px;
+border:1px solid var(--line);
+border-radius:12px
+}
+
+.mini label{
+font-size:10px;
+color:var(--muted)
+}
+
+.mini b{
+display:block;
+font-size:17px;
+margin-top:4px
+}
+
+.care-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:8px;
+margin-top:12px
+}
+
+.care-link{
+display:block;
+text-align:center;
+text-decoration:none;
+background:var(--blue2);
+color:#356e9b;
+padding:12px 8px;
+border-radius:12px;
+font-size:12px;
+font-weight:700
+}
+
+.alert-item{
+display:flex;
+gap:10px;
+padding:12px 0;
+border-bottom:1px solid var(--line)
+}
+
+.alert-symbol{
+width:34px;
+height:34px;
+border-radius:11px;
+background:var(--amber2);
+color:var(--amber);
+display:grid;
+place-items:center;
+flex:none
+}
+
+@media(min-width:600px){
+body{padding:18px 0}
+.app{
+min-height:calc(100vh - 36px);
+border-radius:28px;
+overflow:hidden;
+background:var(--bg)
+}
+.nav{
+bottom:18px;
+border-radius:0 0 28px 28px
+}
+}
+
+@media(max-width:380px){
+.sole{height:400px}
+.sole .fsr{width:60px;height:54px}
+.care-grid{grid-template-columns:1fr}
+.imu-columns{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+<div class="brand">
+<div class="brand-mark">N</div>
+NeuroStep
+</div>
+<div class="avatar" id="header-avatar">L</div>
+</header>
+
+<!-- HOME -->
+<section id="home" class="screen active">
+
+<div class="welcome">
+<div class="eyebrow" id="home-date"></div>
+<h1 id="home-greeting">Welcome</h1>
+<p>Here's your movement overview.</p>
+</div>
+
+<div class="card device-card">
+<div class="row">
+<div class="row-start">
+<div class="device-icon">⌁</div>
+<div>
+<h3>NeuroStep insole</h3>
+<div class="subline" id="device-sub">Waiting for Python BLE pipeline</div>
+</div>
+</div>
+<span class="status">
+<i class="dot"></i>
+<span id="device-status">Offline</span>
+</span>
+</div>
+</div>
+
+<div class="card risk-card">
+<div class="row">
+<div class="eyebrow">LATEST MOVEMENT ASSESSMENT</div>
+<span class="tag green">Prototype</span>
+</div>
+<div class="risk-value" id="risk-label">Awaiting assessment</div>
+<p id="risk-desc">Waiting for live sensor data and a matching activity baseline.</p>
+<div class="risk-meter"><span id="risk-meter"></span></div>
+<div class="row">
+<small style="color:var(--muted)">Movement score</small>
+<strong id="risk-score">—</strong>
+</div>
+</div>
+
+<div class="metric-grid">
+<div class="card metric">
+<div class="eyebrow">SESSIONS TODAY</div>
+<div class="num" id="sessions-today">—</div>
+<small>Monitoring sessions</small>
+</div>
+
+<div class="card metric">
+<div class="eyebrow">LAST ACTIVITY</div>
+<div class="num" style="font-size:20px" id="home-last-activity">Waiting</div>
+<small>Latest recognised activity</small>
+</div>
+</div>
+
+<div class="section-head">
+<h2>Recent activity</h2>
+<button class="text-btn" data-go="insights">See insights</button>
+</div>
+
+<div class="card">
+<div class="row">
+<div class="row-start">
+<div class="activity-icon">↗</div>
+<div>
+<div class="activity-name" id="home-recent-activity">Waiting for activity</div>
+<div class="subline" id="home-recent-time">Live activity updates will appear here</div>
+</div>
+</div>
+<span class="tag green" id="home-recent-status">Waiting</span>
+</div>
+</div>
+
+</section>
+
+<!-- LIVE MONITOR -->
+<section id="monitor" class="screen">
+
+<div class="welcome">
+<div class="eyebrow">DEVICE DATA</div>
+<h1>Live monitor</h1>
+<p>Live gait analysis and movement feedback.</p>
+</div>
+
+<div class="card">
+<div class="row">
+<h2>Gait session</h2>
+<span class="tag" id="bridge-tag">Waiting for Python bridge</span>
+</div>
+
+<div class="metric-grid" style="margin-top:12px">
+<div>
+<div class="eyebrow">GAIT PHASE</div>
+<div class="num" style="font-size:20px" id="gait-phase">Waiting</div>
+</div>
+<div>
+<div class="eyebrow">TOTAL STEPS</div>
+<div class="num" id="session-steps">0</div>
+</div>
+<div>
+<div class="eyebrow">MONITORED</div>
+<div class="num" style="font-size:20px" id="session-time">00:00</div>
+</div>
+<div>
+<div class="eyebrow">ABNORMAL EVENTS</div>
+<div class="num" id="session-abnormal">0</div>
+</div>
+</div>
+
+<div class="session-actions">
+<button class="action-btn" id="session-start">▶ Start session</button>
+<button class="action-btn danger" id="session-stop" disabled>■ Stop session</button>
+<button class="action-btn secondary" id="session-reset">↻ Reset</button>
+<button class="action-btn view" id="view-observations" hidden>▤ View observations</button>
+<button class="action-btn download" id="send-to-doctor" hidden>✚ Send to Doctor</button>
+</div>
+
+<p class="muted-note">These controls manage the app timer; BLE acquisition and AI analysis run in Python. Observations are recorded from the live data received while this session is active.</p>
+</div>
+
+<div class="card observations-card" id="observations-card" hidden>
+<div class="row">
+<h2>Session observations</h2>
+<span class="tag green" id="observation-status">Session completed</span>
+</div>
+
+<p style="margin-top:7px">
+Recorded sensor readings and AI observations from this gait session.
+</p>
+
+<div class="observation-summary">
+<div class="observation-stat">
+<span>Total observations</span>
+<strong id="observation-count">0</strong>
+</div>
+<div class="observation-stat">
+<span>Session duration</span>
+<strong id="observation-duration">00:00</strong>
+</div>
+</div>
+
+<div class="profile-row">
+<span>Session started</span>
+<strong id="observation-started">—</strong>
+</div>
+
+<div class="profile-row">
+<span>Session stopped</span>
+<strong id="observation-stopped">—</strong>
+</div>
+
+<div class="session-actions">
+<button class="action-btn download" id="download-observations">↓ Download CSV</button>
+<button class="action-btn secondary" id="hide-observations">Hide observations</button>
+</div>
+
+<div class="observation-table-wrap">
+<table class="observation-table">
+<thead>
+<tr>
+<th>Time</th>
+<th>Activity</th>
+<th>Confidence</th>
+<th>Movement level</th>
+<th>Movement score</th>
+<th>Fall event</th>
+<th>FSR 1</th>
+<th>FSR 2</th>
+<th>FSR 3</th>
+<th>FSR 4</th>
+<th>FSR 5</th>
+<th>FSR 6</th>
+<th>Accel X</th>
+<th>Accel Y</th>
+<th>Accel Z</th>
+<th>Gyro X</th>
+<th>Gyro Y</th>
+<th>Gyro Z</th>
+<th>Motor 1</th>
+<th>Motor 2</th>
+<th>Motor 3</th>
+</tr>
+</thead>
+<tbody id="observation-table-body">
+<tr>
+<td colspan="21" class="observation-empty">No observations recorded yet.</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<p class="muted-note">
+The CSV contains the observations received by the dashboard during this session. It does not represent a clinical assessment.
+</p>
+</div>
+
+<div class="card">
+<div class="row">
+<h2>Foot pressure map</h2>
+<span class="tag">6 FSR channels</span>
+</div>
+
+<div class="sole">
+<div class="sole-front">TOE</div>
+<div class="fsr f1"><b>FSR 1</b><strong id="foot-fsr1">0</strong></div>
+<div class="fsr f2"><b>FSR 2</b><strong id="foot-fsr2">0</strong></div>
+<div class="fsr f3"><b>FSR 3</b><strong id="foot-fsr3">0</strong></div>
+<div class="fsr f4"><b>FSR 4</b><strong id="foot-fsr4">0</strong></div>
+<div class="fsr f5"><b>FSR 5</b><strong id="foot-fsr5">0</strong></div>
+<div class="fsr f6"><b>FSR 6</b><strong id="foot-fsr6">0</strong></div>
+</div>
+</div>
+
+<div class="card">
+<div class="row">
+<h2>AI activity recognition</h2>
+<span class="tag" id="model-status">Waiting for model</span>
+</div>
+
+<div class="num" style="font-size:24px;margin:12px 0 4px" id="live-activity">Waiting</div>
+<p id="live-confidence">Activity prediction will appear after the model has enough samples.</p>
+
+</div>
+
+<div class="card">
+<div class="row">
+<h2>Fall risk prediction &amp; analysis</h2>
+<span class="tag">Experimental</span>
+</div>
+
+<div class="risk-analysis-grid">
+<div class="risk-analysis-metric">
+<span>Current risk</span>
+<strong id="prediction-current-risk">Awaiting data</strong>
+</div>
+<div class="risk-analysis-metric">
+<span>Recorded events</span>
+<strong id="prediction-event-count">0/5</strong>
+</div>
+<div class="risk-analysis-metric">
+<span>Risk trend</span>
+<strong id="prediction-risk-trend">Collecting data</strong>
+</div>
+<div class="risk-analysis-metric">
+<span>Prediction confidence</span>
+<strong id="prediction-confidence">—</strong>
+</div>
+</div>
+
+<p class="muted-note" id="prediction-readiness" style="margin-top:12px">Collecting risk data: 0/5</p>
+
+<div class="profile-row risk-estimate-row">
+<span>Next elevated-risk estimate</span>
+<strong id="prediction-next-estimate">Available after 5 events</strong>
+</div>
+
+<p class="muted-note">An experimental estimate of elevated-risk timing based on recorded risk events. It does not predict the exact time of a fall and is not a clinical assessment.</p>
+
+<div id="risk-storage-status" class="muted-note" role="status" hidden>
+Risk event history could not be saved on this device.
+</div>
+
+<div style="margin-top:16px">
+<div class="row">
+<h3>Recent risk events</h3>
+<span class="tag" id="risk-events-tag">No events</span>
+</div>
+<div id="risk-event-list" style="margin-top:4px" aria-live="polite">
+<p class="muted-note">No elevated-risk events recorded yet.</p>
+</div>
+</div>
+</div>
+
+<div class="card">
+<div class="row">
+<h2>Haptic feedback</h2>
+<span class="tag">3 motors</span>
+</div>
+
+<div class="clinical-status-line">
+<span>Last vibration event</span>
+<strong id="vibration-event-status" class="clinical-badge waiting">WAITING</strong>
+</div>
+
+<div class="metric-grid" style="margin-top:12px">
+<div class="observation-stat">
+<span>Total activations</span>
+<strong id="vibration-count">0</strong>
+</div>
+<div class="observation-stat">
+<span>Last feedback</span>
+<strong id="vibration-last-time" style="font-size:13px">—</strong>
+</div>
+</div>
+
+<div class="profile-row">
+<span>Motor 1</span>
+<strong id="motor1" class="motor-status unknown">Unknown</strong>
+</div>
+
+<div class="profile-row">
+<span>Motor 2</span>
+<strong id="motor2" class="motor-status unknown">Unknown</strong>
+</div>
+
+<div class="profile-row">
+<span>Motor 3</span>
+<strong id="motor3" class="motor-status unknown">Unknown</strong>
+</div>
+
+<p class="muted-note">
+Vibration events are recorded separately from the current physical motor status. Short vibrations remain visible even after the motors stop. The activation count includes events retained by the API when the page loads and new events received while the page is open.
+</p>
+</div>
+
+</section>
+
+<!-- INSIGHTS -->
+<section id="insights" class="screen">
+
+<div class="welcome">
+<div class="eyebrow">MOVEMENT ANALYTICS</div>
+<h1>Insights</h1>
+<p>Sensor readings, activity recognition and movement trends.</p>
+</div>
+
+<div class="card clinical-card" id="doctor-insights-card">
+<div class="row">
+<h2>Doctor's Clinical Insights</h2>
+<span class="tag green" id="clinical-source-tag">Awaiting session</span>
+</div>
+
+<p style="margin-top:8px">
+Session-based observations from NeuroStep. Record a gait session in Monitor and select Send to Doctor to generate this summary.
+</p>
+
+<div class="clinical-status-line">
+<span>Overall observation status</span>
+<strong id="clinical-status" class="clinical-badge waiting">WAITING</strong>
+</div>
+
+<div class="clinical-item">
+<span>Patient movement summary</span>
+<p id="clinical-summary">No session has been sent for review yet. Record a session and select Send to Doctor to generate a session-based summary.</p>
+</div>
+
+<div class="clinical-item">
+<span>Pressure distribution</span>
+<p id="clinical-pressure">Not assessed yet.</p>
+</div>
+
+<div class="clinical-item">
+<span>Side-to-side loading</span>
+<p id="clinical-side">Not assessed yet.</p>
+</div>
+
+<div class="clinical-item">
+<span>Heel versus forefoot</span>
+<p id="clinical-regions">Not assessed yet.</p>
+</div>
+
+<div class="clinical-item">
+<span>Weight-bearing pattern</span>
+<p id="clinical-weight">Not assessed yet.</p>
+</div>
+
+<div class="clinical-item">
+<span>Movement and rotation</span>
+<p id="clinical-motion">Not assessed yet.</p>
+</div>
+
+<p class="clinical-source" id="clinical-note">
+These are experimental observations based on relative sensor readings, not calibrated force measurements or a medical diagnosis. Displayed-left and displayed-right refer to positions on the foot map; verify physical sensor installation before interpreting anatomical sides.
+</p>
+</div>
+
+<div class="card">
+<div class="row">
+<h2>Sensor overview</h2>
+<span class="tag">6 FSR · MPU6050</span>
+</div>
+<div class="sensor-grid" id="sensor-grid"></div>
+</div>
+
+<div class="card">
+<div class="row">
+<h2>Vibration feedback</h2>
+<span class="tag">3 motors</span>
+</div>
+<div class="profile-row"><span>Motor 1</span><strong id="monitor-motor1" class="motor-status unknown">Unknown</strong></div>
+<div class="profile-row"><span>Motor 2</span><strong id="monitor-motor2" class="motor-status unknown">Unknown</strong></div>
+<div class="profile-row"><span>Motor 3</span><strong id="monitor-motor3" class="motor-status unknown">Unknown</strong></div>
+<p class="muted-note">Motor indicators reflect the motor status reported by the Python monitoring pipeline. Risk level is displayed separately and does not force a motor indicator to ON.</p>
+</div>
+
+<div class="card">
+<div class="row">
+<h2>MPU6050 motion readings</h2>
+<span class="tag" id="motion-tag">No live data</span>
+</div>
+
+<div class="imu-columns" style="margin-top:12px">
+<div>
+<div class="eyebrow">ACCELEROMETER</div>
+<div class="mini-grid">
+<div class="mini"><label>Acceleration X</label><b id="live-ax">—</b></div>
+<div class="mini"><label>Acceleration Y</label><b id="live-ay">—</b></div>
+<div class="mini"><label>Acceleration Z</label><b id="live-az">—</b></div>
+</div>
+</div>
+
+<div>
+<div class="eyebrow">GYROSCOPE</div>
+<div class="mini-grid">
+<div class="mini"><label>Gyroscope X</label><b id="live-gx">—</b></div>
+<div class="mini"><label>Gyroscope Y</label><b id="live-gy">—</b></div>
+<div class="mini"><label>Gyroscope Z</label><b id="live-gz">—</b></div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="card">
+<div class="row">
+<h2>Detected activity</h2>
+<span class="tag green">Live output</span>
+</div>
+<div style="font-size:27px;font-weight:760;margin:14px 0 3px" id="insight-activity">Waiting</div>
+<p>Latest activity recognised by the NeuroStep model.</p>
+</div>
+
+<div class="card">
+<div class="row">
+<h2>Supported activities</h2>
+<span class="tag">Model classes</span>
+</div>
+<div class="profile-row"><span>Sitting</span><strong>Available</strong></div>
+<div class="profile-row"><span>Standing</span><strong>Available</strong></div>
+<div class="profile-row"><span>Sit-to-stand</span><strong>Available</strong></div>
+<div class="profile-row"><span>Walking</span><strong>Available</strong></div>
+<div class="profile-row"><span>Slow walking</span><strong>Available</strong></div>
+<div class="profile-row"><span>Walking while turning</span><strong>Available</strong></div>
+<div class="profile-row"><span>Weight shifting</span><strong>Available</strong></div>
+</div>
+
+<div class="card">
+<div class="row">
+<h2>Connected model output</h2>
+<span class="tag">Live pipeline</span>
+</div>
+<div class="profile-row"><span>Activity class</span><strong id="insight-activity-live">Waiting</strong></div>
+<div class="profile-row"><span>Prediction confidence</span><strong id="insight-confidence">—</strong></div>
+<div class="profile-row"><span>Risk engine status</span><strong id="insight-risk-status">Not assessed</strong></div>
+<div class="profile-row"><span>Risk score</span><strong id="insight-risk-score">—</strong></div>
+<div class="profile-row"><span>Pressure deviation</span><strong id="insight-pressure">—</strong></div>
+<div class="profile-row"><span>Acceleration deviation</span><strong id="insight-accel">—</strong></div>
+<div class="profile-row"><span>Gyroscope deviation</span><strong id="insight-gyro">—</strong></div>
+</div>
+
+<div class="card">
+<h2>Assessment notes</h2>
+<p style="margin-top:9px">
+The displayed activity and movement assessment are received from the Python monitoring pipeline. Experimental movement indicators are not a clinical diagnosis.
+</p>
+</div>
+
+</section>
+
+<!-- ALERTS -->
+<section id="alerts" class="screen">
+
+<div class="welcome">
+<div class="eyebrow">UPDATES</div>
+<h1>Notifications</h1>
+<p>Device and movement-related events.</p>
+</div>
+
+<div class="card">
+<div class="row">
+<h2>Recent notifications</h2>
+<span class="tag" id="alerts-status">Live events</span>
+</div>
+
+<div id="alert-list" aria-live="polite">
+<p class="muted-note" id="alerts-empty">
+No live notifications yet. Events will appear here when the device or analysis state changes.
+</p>
+</div>
+</div>
+
+<div class="card">
+<div class="row">
+<h2>Find nearby healthcare</h2>
+<span class="tag">Location-based</span>
+</div>
+
+<p>Search nearby orthopaedic doctors, physiotherapists, rehabilitation centres or hospitals. Your browser will request location permission.</p>
+
+<button class="primary" id="find-nearby-care">⌖ Find nearby care</button>
+
+<p id="care-location-status" class="muted-note" aria-live="polite">
+Location is used only to open map searches. This prototype does not store it or verify provider availability.
+</p>
+
+<div class="care-grid">
+<a class="care-link" id="care-ortho" href="https://www.google.com/maps/search/orthopedic+doctor+near+me/" target="_blank" rel="noopener">Orthopaedic doctors</a>
+<a class="care-link" id="care-physio" href="https://www.google.com/maps/search/physiotherapist+near+me/" target="_blank" rel="noopener">Physiotherapists</a>
+<a class="care-link" id="care-rehab" href="https://www.google.com/maps/search/rehabilitation+centre+near+me/" target="_blank" rel="noopener">Rehabilitation centres</a>
+<a class="care-link" id="care-hospital" href="https://www.google.com/maps/search/hospital+near+me/" target="_blank" rel="noopener">Hospitals</a>
+</div>
+</div>
+
+</section>
+
+<!-- PROFILE -->
+<section id="profile" class="screen">
+
+<div class="welcome">
+<div class="eyebrow">ACCOUNT</div>
+<h1>Profile</h1>
+<p>Patient information.</p>
+</div>
+
+<div class="card">
+
+<div class="row-start">
+<div class="avatar" style="width:54px;height:54px;font-size:20px" id="profile-avatar">L</div>
+<div>
+<h2 id="profile-name-heading">Likith</h2>
+<p>Patient profile</p>
+</div>
+</div>
+
+<div class="patient-fields" style="margin-top:18px">
+
+<label>Patient name
+<input id="patient-name" type="text" value="Likith" autocomplete="name">
+</label>
+
+<label>Age
+<input id="patient-age" type="number" min="0" max="120" placeholder="Enter age">
+</label>
+
+<label>Gender
+<input id="patient-gender" type="text" placeholder="Enter gender">
+</label>
+
+<label>Height
+<input id="patient-height" type="text" placeholder="e.g. 170 cm">
+</label>
+
+<label>Weight
+<input id="patient-weight" type="text" placeholder="e.g. 65 kg">
+</label>
+
+<label>Emergency contact
+<input id="patient-emergency" type="tel" placeholder="Enter contact number">
+</label>
+
+</div>
+
+<button class="primary" id="save-patient">Save patient information</button>
+
+<p class="muted-note" id="patient-save-status" aria-live="polite">
+Patient details are stored on this device only.
+</p>
+
+</div>
+
+<div class="card">
+<h2>About NeuroStep</h2>
+<p style="margin-top:8px">
+A wearable gait-monitoring prototype designed to observe plantar-pressure and movement patterns and provide experimental feedback.
+</p>
+</div>
+
+</section>
+
+</div>
+
+<nav class="nav" aria-label="Main navigation">
+<button class="active" data-screen="home"><span class="ico">⌂</span>Home</button>
+<button data-screen="monitor"><span class="ico">⌁</span>Monitor</button>
+<button data-screen="insights"><span class="ico">◷</span>Insights</button>
+<button data-screen="alerts"><span class="ico">♧</span>Alerts</button>
+<button data-screen="profile"><span class="ico">◉</span>Profile</button>
+</nav>
+
+<script>
+const el=id=>document.getElementById(id);
+
+const put=(id,value)=>{
+const element=el(id);
+if(element){
+element.textContent=(value===null||value===undefined)?'—':value;
+}
+};
+
+(function(){
+
+function show(id){
+document.querySelectorAll('.screen').forEach(screen=>{
+screen.classList.toggle('active',screen.id===id);
+});
+
+document.querySelectorAll('.nav button').forEach(button=>{
+button.classList.toggle('active',button.dataset.screen===id);
+});
+
+window.scrollTo({top:0,behavior:'smooth'});
+}
+
+document.querySelectorAll('[data-screen]').forEach(button=>{
+button.addEventListener('click',()=>show(button.dataset.screen));
+});
+
+document.querySelectorAll('[data-go]').forEach(button=>{
+button.addEventListener('click',()=>show(button.dataset.go));
+});
+
+function updateHomeDate(){
+const now=new Date();
+const date=el('home-date');
+const greeting=el('home-greeting');
+
+if(date){
+date.textContent=now.toLocaleDateString(undefined,{
+weekday:'long',
+month:'long',
+day:'numeric'
+}).toUpperCase();
+}
+
+if(greeting){
+const hour=now.getHours();
+const part=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
+const name=el('patient-name')?.value.trim()||'Likith';
+greeting.textContent=`${part}, ${name}`;
+}
+}
+
+updateHomeDate();
+setInterval(updateHomeDate,60000);
+
+const patientKeys=['name','age','gender','height','weight','emergency'];
+
+try{
+const saved=JSON.parse(localStorage.getItem('neurostepPatient')||'{}');
+
+patientKeys.forEach(key=>{
+const input=el(`patient-${key}`);
+if(input&&saved[key])input.value=saved[key];
+});
+}catch(error){
+console.warn('Patient information could not be loaded.',error);
+}
+
+function refreshPatientHeading(){
+const name=(el('patient-name')?.value||'Patient').trim()||'Patient';
+put('profile-name-heading',name);
+put('profile-avatar',name.charAt(0).toUpperCase());
+put('header-avatar',name.charAt(0).toUpperCase());
+updateHomeDate();
+}
+
+patientKeys.forEach(key=>{
+el(`patient-${key}`)?.addEventListener('input',refreshPatientHeading);
+});
+
+el('save-patient')?.addEventListener('click',()=>{
+const data={};
+patientKeys.forEach(key=>{
+data[key]=el(`patient-${key}`)?.value.trim()||'';
+});
+
+localStorage.setItem('neurostepPatient',JSON.stringify(data));
+put('patient-save-status','Patient information saved on this device.');
+refreshPatientHeading();
+});
+
+refreshPatientHeading();
+
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+
+})();
+
+// BACKEND API
+
+const API_BASE=window.NEUROSTEP_API||'';
+
+const num=(value,digits=2)=>
+value!==null&&value!==undefined&&value!==''&&Number.isFinite(Number(value))
+?Number(value).toFixed(digits):'—';
+
+// SESSION OBSERVATION STORAGE
+
+let sessionActive=false;
+let sessionStartTime=null;
+let sessionStopTime=null;
+let sessionObservations=[];
+let latestSessionDuration=0;
+let completedSessionObservations=[];
+let completedSessionStartTime=null;
+let completedSessionStopTime=null;
+
+const DOCTOR_REPORT_KEY='neurostepDoctorInsights';
+const RISK_EVENT_KEY='neurostepRiskEvents';
+const REQUIRED_RISK_EVENTS=5;
+let riskEvents=[];
+let previousObservedRiskLevel=null;
+
+function formatDuration(milliseconds){
+const totalSeconds=Math.floor(milliseconds/1000);
+const minutes=Math.floor(totalSeconds/60);
+const seconds=totalSeconds%60;
+return `${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+}
+
+function getMotorValue(value){
+if(value===true||value===1)return 'ON';
+if(value===false||value===0)return 'OFF';
+if(value===undefined||value===null)return 'Unknown';
+return String(value);
+}
+
+function fsr4Value(fsr){
+return fsr.fsr4??0;
+}
+
+function captureSessionObservation(state){
+if(!sessionActive)return;
+
+const fsr=state.fsr||{};
+const imu=state.imu||{};
+const activity=state.activity||{};
+const risk=state.risk||{};
+const fall=state.fall_event||{};
+const motors=state.motors||{};
+
+const observation={
+timestamp:new Date().toISOString(),
+activity:activity.label??'Waiting',
+confidence:activity.confidence??'',
+movement_level:risk.risk_level??'NOT ASSESSED',
+movement_score:risk.risk_score??'',
+pressure_score:risk.pressure_score??'',
+acceleration_score:risk.acceleration_score??'',
+gyroscope_score:risk.gyroscope_score??'',
+fall_event:fall.event??'No event reported',
+fsr1:fsr.fsr1??0,
+fsr2:fsr.fsr2??0,
+fsr3:fsr.fsr3??0,
+fsr4:fsr4Value(fsr),
+fsr5:fsr.fsr5??0,
+fsr6:fsr.fsr6??0,
+ax:imu.ax??'',
+ay:imu.ay??'',
+az:imu.az??'',
+gx:imu.gx??'',
+gy:imu.gy??'',
+gz:imu.gz??'',
+motor1:getMotorValue(motors.motor1),
+motor2:getMotorValue(motors.motor2),
+motor3:getMotorValue(motors.motor3)
+};
+
+sessionObservations.push(observation);
+put('observation-count',sessionObservations.length);
+}
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,char=>({
+'&':'&amp;',
+'<':'&lt;',
+'>':'&gt;',
+'"':'&quot;',
+"'":'&#39;'
+}[char]));
+}
+
+function setRiskStorageError(error){
+console.warn('Risk event history could not be saved or restored.',error);
+const status=el('risk-storage-status');
+if(status)status.hidden=false;
+}
+
+function saveRiskEvents(){
+try{
+localStorage.setItem(RISK_EVENT_KEY,JSON.stringify({
+events:riskEvents,
+lastRiskLevel:previousObservedRiskLevel
+}));
+const status=el('risk-storage-status');
+if(status)status.hidden=true;
+}catch(error){
+setRiskStorageError(error);
+}
+}
+
+function loadRiskEvents(){
+try{
+const saved=JSON.parse(localStorage.getItem(RISK_EVENT_KEY)||'null');
+if(!saved)return;
+
+if(Array.isArray(saved.events)){
+riskEvents=saved.events.filter(event=>
+event&&
+Number.isFinite(Date.parse(event.timestamp))&&
+(event.risk_level==='MODERATE'||event.risk_level==='HIGH')
+);
+}
+
+if(typeof saved.lastRiskLevel==='string'){
+previousObservedRiskLevel=saved.lastRiskLevel.toUpperCase();
+}
+}catch(error){
+setRiskStorageError(error);
+}
+}
+
+function formatRiskEventTime(timestamp){
+const date=new Date(timestamp);
+return date.toLocaleString(undefined,{
+month:'short',
+day:'numeric',
+hour:'numeric',
+minute:'2-digit'
+});
+}
+
+function formatActivityLabel(value){
+return String(value||'Unknown')
+.replace(/_/g,' ')
+.replace(/\b\w/g,character=>character.toUpperCase());
+}
+
+function riskIntervals(events){
+const ordered=[...events].sort(
+(a,b)=>Date.parse(a.timestamp)-Date.parse(b.timestamp)
+);
+
+return ordered.slice(1).map((event,index)=>
+Date.parse(event.timestamp)-Date.parse(ordered[index].timestamp)
+).filter(interval=>Number.isFinite(interval)&&interval>0);
+}
+
+function renderRiskEvents(){
+const list=el('risk-event-list');
+if(!list)return;
+
+const recent=riskEvents.slice(-5).reverse();
+put('risk-events-tag',riskEvents.length
+?`${riskEvents.length} recorded`
+:'No events');
+
+if(!recent.length){
+list.innerHTML='<p class="muted-note">No elevated-risk events recorded yet.</p>';
+return;
+}
+
+list.innerHTML=recent.map(event=>{
+const activity=formatActivityLabel(event.gait?.activity);
+const score=event.risk_score===null||event.risk_score===undefined
+?'Score unavailable'
+:`Risk score ${escapeHTML(num(event.risk_score,1))}`;
+
+return `<div class="risk-event">
+<div class="risk-event-title">${escapeHTML(event.risk_level)} · ${escapeHTML(activity)}</div>
+<div class="risk-event-detail">${score} · ${escapeHTML(formatRiskEventTime(event.timestamp))}</div>
+</div>`;
+}).join('');
+}
+
+function renderRiskAnalysis(currentLevel){
+put(
+'prediction-current-risk',
+currentLevel==='NOT ASSESSED'?'Awaiting data':currentLevel
+);
+
+put(
+'prediction-event-count',
+riskEvents.length<REQUIRED_RISK_EVENTS
+?`${riskEvents.length}/${REQUIRED_RISK_EVENTS}`
+:`${riskEvents.length} events · ${REQUIRED_RISK_EVENTS} minimum`
+);
+
+if(riskEvents.length<REQUIRED_RISK_EVENTS){
+put('prediction-risk-trend','Collecting data');
+put('prediction-readiness',`Collecting risk data: ${riskEvents.length}/${REQUIRED_RISK_EVENTS}`);
+put('prediction-next-estimate','Available after 5 events');
+put('prediction-confidence','—');
+renderRiskEvents();
+return;
+}
+
+const intervals=riskIntervals(riskEvents);
+if(intervals.length<REQUIRED_RISK_EVENTS-1){
+put('prediction-readiness','Five events collected; valid intervals are still needed.');
+put('prediction-risk-trend','Insufficient timing data');
+put('prediction-next-estimate','Waiting for valid event intervals');
+put('prediction-confidence','—');
+renderRiskEvents();
+return;
+}
+
+put('prediction-readiness','Preliminary elevated-risk estimate available.');
+const recentIntervals=intervals.slice(-4);
+const mean=values=>values.reduce((sum,value)=>sum+value,0)/values.length;
+const earlierMean=mean(recentIntervals.slice(0,2));
+const latestMean=mean(recentIntervals.slice(-2));
+const trend=latestMean<earlierMean*.9
+?'Increasing frequency'
+:latestMean>earlierMean*1.1
+?'Decreasing frequency'
+:'Stable frequency';
+put('prediction-risk-trend',trend);
+
+const intervalMean=mean(recentIntervals);
+const variance=mean(recentIntervals.map(interval=>
+(interval-intervalMean)**2
+));
+const coefficientOfVariation=Math.sqrt(variance)/intervalMean;
+const confidence=coefficientOfVariation<=.2
+?'High'
+:coefficientOfVariation<=.5
+?'Medium'
+:'Low';
+put('prediction-confidence',confidence);
+
+const ordered=[...riskEvents].sort(
+(a,b)=>Date.parse(a.timestamp)-Date.parse(b.timestamp)
+);
+const lastEventTime=Date.parse(ordered[ordered.length-1].timestamp);
+const predictedTime=lastEventTime+intervalMean;
+const margin=Math.max(15*60*1000,intervalMean*.2);
+const startTime=new Date(Math.max(lastEventTime,predictedTime-margin));
+const endTime=new Date(predictedTime+margin);
+const displayTime=date=>date.toLocaleString(undefined,{
+month:'short',
+day:'numeric',
+hour:'numeric',
+minute:'2-digit'
+});
+
+put(
+'prediction-next-estimate',
+`Estimated window: ${displayTime(startTime)} – ${displayTime(endTime)}`
+);
+renderRiskEvents();
+}
+
+function recordRiskTransition(level,state){
+const previousLevel=previousObservedRiskLevel;
+const elevated=level==='MODERATE'||level==='HIGH';
+const wasElevated=previousLevel==='MODERATE'||previousLevel==='HIGH';
+const shouldRecord=elevated&&(
+!wasElevated||
+(level==='HIGH'&&previousLevel!=='HIGH')
+);
+const changed=previousLevel!==level;
+
+previousObservedRiskLevel=level;
+
+if(shouldRecord){
+const fsr=state.fsr||{};
+const risk=state.risk||{};
+const activity=state.activity||{};
+riskEvents.push({
+timestamp:new Date().toISOString(),
+risk_level:level,
+risk_score:risk.risk_score??null,
+gait:{
+activity:activity.label??'Unknown',
+phase:state.gait_phase??state.gait?.phase??null
+},
+pressure:{
+score:risk.pressure_score??null,
+fsr1:fsr.fsr1??null,
+fsr2:fsr.fsr2??null,
+fsr3:fsr.fsr3??null,
+fsr4:fsr.fsr4??null,
+fsr5:fsr.fsr5??null,
+fsr6:fsr.fsr6??null
+}
+});
+}
+
+if(changed||shouldRecord)saveRiskEvents();
+}
+
+function resetRiskEvents(){
+riskEvents=[];
+previousObservedRiskLevel=null;
+saveRiskEvents();
+renderRiskAnalysis('NOT ASSESSED');
+}
+
+loadRiskEvents();
+renderRiskAnalysis('NOT ASSESSED');
+
+function renderObservationTable(){
+const body=el('observation-table-body');
+if(!body)return;
+
+put('observation-count',sessionObservations.length);
+
+if(!sessionObservations.length){
+body.innerHTML=`
+<tr>
+<td colspan="21" class="observation-empty">
+No observations were received during this session.
+</td>
+</tr>`;
+return;
+}
+
+const displayObservations=sessionObservations.slice(-100);
+
+body.innerHTML=displayObservations.map(item=>{
+const time=new Date(item.timestamp).toLocaleTimeString();
+
+const values=[
+time,item.activity,item.confidence===''?'—':item.confidence,
+item.movement_level,item.movement_score===''?'—':item.movement_score,
+item.fall_event,item.fsr1,item.fsr2,item.fsr3,item.fsr4,item.fsr5,item.fsr6,
+item.ax,item.ay,item.az,item.gx,item.gy,item.gz,
+item.motor1,item.motor2,item.motor3
+];
+
+return `<tr>${values.map(value=>
+`<td>${escapeHTML(String(value))}</td>`
+).join('')}</tr>`;
+}).join('');
+}
+
+function showObservations(){
+const card=el('observations-card');
+if(!card)return;
+card.hidden=false;
+renderObservationTable();
+card.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function hideObservations(){
+const card=el('observations-card');
+if(card)card.hidden=true;
+}
+
+function downloadSessionCSV(){
+if(!sessionObservations.length){
+alert('No observations were recorded during this session.');
+return;
+}
+
+const headers=[
+'Timestamp','Activity','Confidence','Movement Level','Movement Score',
+'Fall Event','FSR 1','FSR 2','FSR 3','FSR 4','FSR 5','FSR 6',
+'Acceleration X','Acceleration Y','Acceleration Z',
+'Gyroscope X','Gyroscope Y','Gyroscope Z','Motor 1','Motor 2','Motor 3'
+];
+
+const keys=[
+'timestamp','activity','confidence','movement_level','movement_score',
+'fall_event','fsr1','fsr2','fsr3','fsr4','fsr5','fsr6',
+'ax','ay','az','gx','gy','gz','motor1','motor2','motor3'
+];
+
+const escapeCSV=value=>{
+const text=String(value??'');
+return `"${text.replace(/"/g,'""')}"`;
+};
+
+const rows=[
+headers.map(escapeCSV).join(','),
+...sessionObservations.map(observation=>
+keys.map(key=>escapeCSV(observation[key])).join(',')
+)
+];
+
+const csv='\uFEFF'+rows.join('\r\n');
+const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+const url=URL.createObjectURL(blob);
+const link=document.createElement('a');
+const date=new Date().toISOString().replace(/[:.]/g,'-');
+
+link.href=url;
+link.download=`NeuroStep_Session_${date}.csv`;
+document.body.appendChild(link);
+link.click();
+link.remove();
+URL.revokeObjectURL(url);
+}
+
+// NOTIFICATION STATE
+
+const alertSeen=new Set();
+let previousConnection=null;
+
+const previousMotors={
+motor1:null,
+motor2:null,
+motor3:null
+};
+
+// VIBRATION EVENT TRACKING
+
+const vibrationSeen=new Set();
+
+let vibrationActivationCount=0;
+let lastVibrationEvent=null;
+let vibrationEventsInitialized=false;
+
+function vibrationTimestamp(event){
+const timestamp=event?.timestamp
+?Date.parse(event.timestamp)
+:NaN;
+
+return Number.isFinite(timestamp)?timestamp:0;
+}
+
+function updateVibrationDisplay(){
+
+put('vibration-count',vibrationActivationCount);
+
+const badge=el('vibration-event-status');
+
+if(!lastVibrationEvent){
+if(badge){
+badge.textContent='WAITING';
+badge.className='clinical-badge waiting';
+}
+put('vibration-last-time','—');
+return;
+}
+
+const type=String(lastVibrationEvent.type||'').toUpperCase();
+
+if(type==='VIBRATION_ACTIVATED'){
+if(badge){
+badge.textContent='VIBRATION ACTIVE';
+badge.className='clinical-badge attention';
+}
+}else if(type==='VIBRATION_STOPPED'){
+if(badge){
+badge.textContent='VIBRATION STOPPED';
+badge.className='clinical-badge waiting';
+}
+}
+
+const timestamp=lastVibrationEvent.timestamp
+?new Date(lastVibrationEvent.timestamp)
+:null;
+
+put(
+'vibration-last-time',
+timestamp&&!Number.isNaN(timestamp.getTime())
+?timestamp.toLocaleTimeString()
+:'Time unavailable'
+);
+}
+
+function processVibrationAlerts(alerts){
+
+const vibrationEvents=(alerts||[])
+.filter(alert=>{
+const type=String(alert.type||'').toUpperCase();
+
+return type==='VIBRATION_ACTIVATED'||
+type==='VIBRATION_STOPPED';
+})
+.filter(alert=>alert.id);
+
+const unseenEvents=vibrationEvents
+.filter(alert=>!vibrationSeen.has(String(alert.id)))
+.sort((a,b)=>vibrationTimestamp(a)-vibrationTimestamp(b));
+
+if(!vibrationEventsInitialized){
+
+vibrationEvents.forEach(alert=>{
+vibrationSeen.add(String(alert.id));
+
+if(String(alert.type).toUpperCase()==='VIBRATION_ACTIVATED'){
+vibrationActivationCount++;
+}
+});
+
+const chronologicalEvents=[...vibrationEvents].sort(
+(a,b)=>vibrationTimestamp(a)-vibrationTimestamp(b)
+);
+
+if(chronologicalEvents.length){
+lastVibrationEvent=chronologicalEvents[
+chronologicalEvents.length-1
+];
+}
+
+vibrationEventsInitialized=true;
+
+}else{
+
+unseenEvents.forEach(alert=>{
+vibrationSeen.add(String(alert.id));
+
+const type=String(alert.type||'').toUpperCase();
+
+if(type==='VIBRATION_ACTIVATED'){
+vibrationActivationCount++;
+}
+
+const currentTimestamp=vibrationTimestamp(alert);
+const previousTimestamp=vibrationTimestamp(lastVibrationEvent);
+
+if(
+!lastVibrationEvent||
+currentTimestamp>=previousTimestamp
+){
+lastVibrationEvent=alert;
+}
+});
+
+}
+
+vibrationEvents.forEach(alert=>{
+addLiveAlert(alert);
+});
+
+updateVibrationDisplay();
+}
+
+function addLiveAlert(alert){
+const list=el('alert-list');
+if(!list)return;
+
+const key=alert.id||`${alert.type}-${alert.timestamp}`;
+if(alertSeen.has(key))return;
+alertSeen.add(key);
+
+const row=document.createElement('div');
+row.className='alert-item';
+
+const icon=document.createElement('div');
+icon.className='alert-symbol';
+icon.textContent=
+(alert.type||'').includes('FALL')?'!':
+(alert.type||'').includes('CONNECTED')?'⌁':
+(alert.type||'').includes('MOTOR')||
+(alert.type||'').includes('VIBRATION')?'↯':
+(alert.type||'').includes('ACTIVITY')?'✓':'i';
+
+const body=document.createElement('div');
+const title=document.createElement('h3');
+title.textContent=alert.title||alert.type||'NeuroStep alert';
+
+const message=document.createElement('p');
+message.textContent=alert.message||'Event reported by monitoring pipeline.';
+
+const time=document.createElement('div');
+time.className='subline';
+
+const date=alert.timestamp?new Date(alert.timestamp):null;
+time.textContent=
+date&&!Number.isNaN(date.getTime())?date.toLocaleString():'Just now';
+
+body.append(title,message,time);
+row.append(icon,body);
+list.prepend(row);
+
+const empty=el('alerts-empty');
+if(empty)empty.style.display='none';
+
+while(list.children.length>51){
+list.removeChild(list.lastElementChild);
+}
+}
+
+function createLocalAlert(type,title,message){
+addLiveAlert({
+id:`local-${type}-${Date.now()}`,
+type,title,message,
+timestamp:new Date().toISOString()
+});
+}
+
+function checkConnectionNotification(connected){
+if(previousConnection===null){
+previousConnection=connected;
+return;
+}
+
+if(connected===previousConnection)return;
+previousConnection=connected;
+
+if(connected){
+createLocalAlert(
+'DEVICE_CONNECTED',
+'NeuroStep Connected',
+'The NeuroStep insole has connected to the monitoring pipeline.'
+);
+}else{
+createLocalAlert(
+'DEVICE_DISCONNECTED',
+'NeuroStep Disconnected',
+'The NeuroStep connection to the monitoring pipeline was lost.'
+);
+}
+}
+
+// MOTOR NOTIFICATIONS
+
+function motorIsOn(value){
+if(value===true||value===1)return true;
+
+if(typeof value==='string'){
+const normalized=value.trim().toLowerCase();
+return ['on','true','1','active','vibrating'].includes(normalized);
+}
+
+return false;
+}
+
+function motorIsOff(value){
+if(value===false||value===0)return true;
+
+if(typeof value==='string'){
+const normalized=value.trim().toLowerCase();
+return ['off','false','0','stopped','inactive'].includes(normalized);
+}
+
+return false;
+}
+
+// MOTOR DISPLAY: TELEMETRY ONLY.
+
+function renderMotorStatus(id,value){
+const node=el(id);
+if(!node)return;
+
+let text='Unknown';
+let status='unknown';
+
+if(motorIsOn(value)){
+text='ON';
+status='on';
+}else if(motorIsOff(value)){
+text='OFF';
+status='off';
+}
+
+node.textContent=text;
+node.classList.remove('on','off','unknown');
+node.classList.add('motor-status',status);
+}
+
+function checkMotorNotifications(motors){
+for(let i=1;i<=3;i++){
+const key=`motor${i}`;
+const currentValue=motors[key];
+
+if(currentValue===undefined||currentValue===null)continue;
+
+const currentState=motorIsOn(currentValue);
+const previousState=previousMotors[key];
+
+if(previousState===null){
+previousMotors[key]=currentState;
+continue;
+}
+
+if(currentState===previousState)continue;
+previousMotors[key]=currentState;
+
+if(currentState){
+createLocalAlert(
+'MOTOR_ACTIVATED',
+`Motor ${i} Activated`,
+`Vibration motor ${i} has switched ON.`
+);
+}else{
+createLocalAlert(
+'MOTOR_STOPPED',
+`Motor ${i} Stopped`,
+`Vibration motor ${i} has switched OFF.`
+);
+}
+}
+}
+
+// CLINICAL INSIGHTS
+
+function average(values){
+const valid=values
+.filter(value=>value!==null&&value!==undefined&&value!=='')
+.map(Number)
+.filter(Number.isFinite);
+
+if(!valid.length)return null;
+
+return valid.reduce((sum,value)=>sum+value,0)/valid.length;
+}
+
+function maximum(values){
+const valid=values
+.filter(value=>value!==null&&value!==undefined&&value!=='')
+.map(Number)
+.filter(Number.isFinite);
+
+return valid.length?Math.max(...valid):null;
+}
+
+function setClinicalStatus(status,type){
+const badge=el('clinical-status');
+if(!badge)return;
+
+badge.textContent=status;
+badge.className=`clinical-badge ${type}`;
+}
+
+function setClinicalWaiting(){
+setClinicalStatus('WAITING','waiting');
+put('clinical-source-tag','Awaiting session');
+put(
+'clinical-summary',
+'No session has been sent for review yet. Record a session and select Send to Doctor to generate a session-based summary.'
+);
+put('clinical-pressure','Not assessed yet.');
+put('clinical-side','Not assessed yet.');
+put('clinical-regions','Not assessed yet.');
+put('clinical-weight','Not assessed yet.');
+put('clinical-motion','Not assessed yet.');
+}
+
+function analyseClinicalObservations(observations,sourceLabel,startTime,stopTime){
+
+if(!observations||!observations.length){
+setClinicalStatus('FURTHER ASSESSMENT','assessment');
+put('clinical-source-tag',sourceLabel);
+put('clinical-summary','The completed session contains no recorded observations. There is insufficient data to generate a session-based summary.');
+put('clinical-pressure','No pressure observations are available.');
+put('clinical-side','Side-to-side loading could not be assessed.');
+put('clinical-regions','Heel and forefoot distribution could not be assessed.');
+put('clinical-weight','Insufficient data to describe weight-bearing.');
+put('clinical-motion','No recorded movement observations are available.');
+return null;
+}
+
+const sensorKeys=['fsr1','fsr2','fsr3','fsr4','fsr5','fsr6'];
+const sensorAverages={};
+
+sensorKeys.forEach(key=>{
+sensorAverages[key]=average(observations.map(item=>item[key]));
+});
+
+const pressureValues=Object.values(sensorAverages);
+const hasPressureData=pressureValues.some(value=>value!==null);
+
+if(!hasPressureData){
+setClinicalStatus('FURTHER ASSESSMENT','assessment');
+put('clinical-source-tag',sourceLabel);
+put('clinical-summary','The recorded session did not contain usable pressure readings. Pressure distribution and weight-bearing patterns could not be assessed.');
+put('clinical-pressure','No usable average pressure readings were available across the six FSR channels.');
+put('clinical-side','Side-to-side loading could not be assessed.');
+put('clinical-regions','Heel and forefoot distribution could not be assessed.');
+put('clinical-weight','Insufficient pressure data to describe the weight-bearing pattern.');
+put('clinical-motion','Movement readings are described below if available.');
+return null;
+}
+
+const f1=sensorAverages.fsr1??0;
+const f2=sensorAverages.fsr2??0;
+const f3=sensorAverages.fsr3??0;
+const f4=sensorAverages.fsr4??0;
+const f5=sensorAverages.fsr5??0;
+const f6=sensorAverages.fsr6??0;
+
+const total=f1+f2+f3+f4+f5+f6;
+
+const displayLeft=f2+f5;
+const displayRight=f4+f6;
+const heel=f5+f6;
+const forefoot=f1+f2+f3+f4;
+
+const sideTotal=displayLeft+displayRight;
+
+const sideDifference=sideTotal>0
+?Math.abs(displayLeft-displayRight)/sideTotal*100
+:0;
+
+const regionTotal=heel+forefoot;
+
+const heelPercentage=regionTotal>0
+?heel/regionTotal*100:0;
+
+const forefootPercentage=regionTotal>0
+?forefoot/regionTotal*100:0;
+
+put(
+'clinical-pressure',
+`Average readings across the six FSR channels were calculated from ${observations.length} recorded observations. The combined average sensor reading was ${total.toFixed(1)}. Individual averages: FSR1 ${f1.toFixed(1)}, FSR2 ${f2.toFixed(1)}, FSR3 ${f3.toFixed(1)}, FSR4 ${f4.toFixed(1)}, FSR5 ${f5.toFixed(1)}, FSR6 ${f6.toFixed(1)}. These are relative sensor values, not calibrated force measurements.`
+);
+
+let sideDescription;
+
+if(sideTotal<=0){
+sideDescription='Side-to-side loading could not be compared because the displayed side-group readings were zero.';
+}else if(sideDifference<15){
+sideDescription='The displayed-left and displayed-right sensor groups show relatively similar average readings.';
+}else{
+sideDescription=`The displayed-${displayLeft>displayRight?'left':'right'} sensor group has higher average readings. The estimated difference is ${sideDifference.toFixed(1)}% of the combined displayed side-group readings.`;
+}
+
+put('clinical-side',sideDescription);
+
+let regionDescription;
+
+if(regionTotal<=0){
+regionDescription='Heel and forefoot pressure could not be compared.';
+}else{
+regionDescription=
+`The heel sensor group contributed approximately ${heelPercentage.toFixed(1)}% and the forefoot sensor group contributed approximately ${forefootPercentage.toFixed(1)}% of the combined heel and forefoot readings.`;
+}
+
+put('clinical-regions',regionDescription);
+
+let weightDescription;
+
+if(sideDifference>=20){
+weightDescription='A noticeable difference was present between the displayed-left and displayed-right average sensor groups. This is a prototype observation and should be interpreted alongside the physical sensor installation.';
+}else if(heelPercentage>=70||forefootPercentage>=70){
+weightDescription='The recorded readings were more concentrated in one of the defined foot regions. This describes the sensor pattern and does not establish a clinical abnormality.';
+}else{
+weightDescription='The recorded sensor readings were distributed across multiple foot regions without a large displayed side-to-side difference.';
+}
+
+put('clinical-weight',weightDescription);
+
+const ax=average(observations.map(item=>item.ax));
+const ay=average(observations.map(item=>item.ay));
+const az=average(observations.map(item=>item.az));
+
+const gx=average(observations.map(item=>item.gx));
+const gy=average(observations.map(item=>item.gy));
+const gz=average(observations.map(item=>item.gz));
+
+const accelerationScores=observations.map(item=>item.acceleration_score);
+const gyroscopeScores=observations.map(item=>item.gyroscope_score);
+
+const averageAccelerationScore=average(accelerationScores);
+const maximumAccelerationScore=maximum(accelerationScores);
+const averageGyroscopeScore=average(gyroscopeScores);
+const maximumGyroscopeScore=maximum(gyroscopeScores);
+
+const motionParts=[];
+
+if(ax!==null&&ay!==null&&az!==null){
+motionParts.push(
+`Average accelerometer readings: X ${ax.toFixed(2)}, Y ${ay.toFixed(2)}, Z ${az.toFixed(2)}`
+);
+}
+
+if(gx!==null&&gy!==null&&gz!==null){
+motionParts.push(
+`Average gyroscope readings: X ${gx.toFixed(2)}, Y ${gy.toFixed(2)}, Z ${gz.toFixed(2)}`
+);
+}
+
+if(averageAccelerationScore!==null){
+motionParts.push(
+`Average acceleration deviation score: ${averageAccelerationScore.toFixed(2)}; maximum: ${maximumAccelerationScore.toFixed(2)}`
+);
+}
+
+if(averageGyroscopeScore!==null){
+motionParts.push(
+`Average gyroscope deviation score: ${averageGyroscopeScore.toFixed(2)}; maximum: ${maximumGyroscopeScore.toFixed(2)}`
+);
+}
+
+put(
+'clinical-motion',
+motionParts.length
+?motionParts.join('. ')+'. These are recorded sensor and model readings, not a clinical interpretation.'
+:'No usable MPU6050 movement readings or movement deviation scores were recorded in this session.'
+);
+
+const activityCounts={};
+
+observations.forEach(item=>{
+const label=String(item.activity||'').trim();
+
+if(label&&label!=='Waiting'){
+activityCounts[label]=(activityCounts[label]||0)+1;
+}
+});
+
+const sortedActivities=Object.entries(activityCounts)
+.sort((a,b)=>b[1]-a[1]);
+
+const activitySummary=sortedActivities.length
+?`The most frequently recognised activity was ${sortedActivities[0][0]} (${sortedActivities[0][1]} of ${observations.length} observations). Activity distribution: ${sortedActivities.map(([label,count])=>`${label}: ${count}`).join('; ')}.`
+:'No recognised activity label was recorded during this session.';
+
+const riskLevels=observations.map(item=>
+String(item.movement_level||'').toUpperCase()
+);
+
+const highCount=riskLevels.filter(level=>level==='HIGH').length;
+const moderateCount=riskLevels.filter(level=>level==='MODERATE').length;
+const lowCount=riskLevels.filter(level=>level==='LOW').length;
+
+const riskScores=observations.map(item=>item.movement_score);
+const averageRiskScore=average(riskScores);
+const maximumRiskScore=maximum(riskScores);
+
+let maximumSeverity='Not assessed';
+
+if(highCount>0){
+maximumSeverity='HIGH';
+}else if(moderateCount>0){
+maximumSeverity='MODERATE';
+}else if(lowCount>0){
+maximumSeverity='LOW';
+}
+
+const riskSummary=
+`Risk-level observations: HIGH ${highCount}, MODERATE ${moderateCount}, LOW ${lowCount}. Maximum recorded severity: ${maximumSeverity}.`+
+(averageRiskScore!==null
+?` Average risk score: ${averageRiskScore.toFixed(1)}; maximum score: ${maximumRiskScore.toFixed(1)}.`
+:' Risk score values were not available.');
+
+const fallEvents=observations.filter(item=>{
+const value=String(item.fall_event||'').trim().toLowerCase();
+return value!==''&&
+value!=='no event reported'&&
+value!=='none'&&
+value!=='no fall'&&
+value!=='false'&&
+value!=='0';
+});
+
+const fallSummary=fallEvents.length
+?`${fallEvents.length} observation(s) contained a fall-event message.`
+:'No fall-event message was recorded in the stored observations.';
+
+let durationText='Not available';
+
+if(startTime&&stopTime){
+durationText=formatDuration(new Date(stopTime).getTime()-new Date(startTime).getTime());
+}else if(completedSessionStartTime&&completedSessionStopTime){
+durationText=formatDuration(
+completedSessionStopTime.getTime()-completedSessionStartTime.getTime()
+);
+}
+
+let status='NORMAL';
+let statusClass='normal';
+
+if(highCount>0||fallEvents.length>0){
+status='FURTHER ASSESSMENT';
+statusClass='assessment';
+}else if(
+moderateCount>0||
+sideDifference>=20||
+heelPercentage>=75||
+forefootPercentage>=75
+){
+status='NEEDS ATTENTION';
+statusClass='attention';
+}else if(lowCount===0||total<=0){
+status='FURTHER ASSESSMENT';
+statusClass='assessment';
+}
+
+setClinicalStatus(status,statusClass);
+put('clinical-source-tag',sourceLabel);
+
+const summary=
+`This summary is based on ${observations.length} recorded observations over ${durationText}. ${activitySummary} ${riskSummary} ${fallSummary} The average pressure readings show ${sideDifference<15?'relatively similar displayed-left and displayed-right sensor group readings':'a difference between the displayed-left and displayed-right sensor group readings'}. The recorded information provides a prototype overview of pressure and movement during the session. It is not a medical diagnosis.`;
+
+put('clinical-summary',summary);
+
+return {
+createdAt:new Date().toISOString(),
+observationCount:observations.length,
+duration:durationText,
+status,
+activityCounts,
+highCount,
+moderateCount,
+lowCount,
+fallEventCount:fallEvents.length,
+averageRiskScore,
+maximumRiskScore,
+sideDifference
+};
+}
+
+// RESTORE SAVED DOCTOR REPORT
+
+function restoreDoctorReport(){
+try{
+const saved=JSON.parse(localStorage.getItem(DOCTOR_REPORT_KEY)||'null');
+
+if(!saved||!saved.report){
+setClinicalWaiting();
+return;
+}
+
+const report=saved.report;
+
+put('clinical-source-tag','Saved session report');
+setClinicalStatus(report.status||'FURTHER ASSESSMENT',
+report.status==='NORMAL'?'normal':
+report.status==='NEEDS ATTENTION'?'attention':'assessment');
+
+put('clinical-summary',report.summary||'Saved report summary unavailable.');
+put('clinical-pressure',report.pressure||'Not assessed.');
+put('clinical-side',report.side||'Not assessed.');
+put('clinical-regions',report.regions||'Not assessed.');
+put('clinical-weight',report.weight||'Not assessed.');
+put('clinical-motion',report.motion||'Not assessed.');
+
+}catch(error){
+console.warn('Saved Doctor report could not be restored.',error);
+setClinicalWaiting();
+}
+}
+
+// RENDER LIVE BACKEND DATA
+
+function renderState(state){
+const stamp=state.updated_at?Date.parse(state.updated_at):0;
+const connected=!!state.connected&&(Date.now()-stamp<10000);
+
+put('device-status',connected?'Connected':'Offline');
+
+put(
+'device-sub',
+connected
+?'ESP32 BLE → Python AI → NeuroStep'
+:'Waiting for Python BLE pipeline'
+);
+
+put('bridge-tag',connected?'Live sensor stream':'Bridge disconnected');
+put('motion-tag',connected?'Receiving':'No live data');
+
+checkConnectionNotification(connected);
+
+// FSR SENSOR VALUES
+
+const fsr=state.fsr||{};
+
+for(let i=1;i<=6;i++){
+put(`foot-fsr${i}`,fsr[`fsr${i}`]??0);
+}
+
+const sensorGrid=el('sensor-grid');
+
+if(sensorGrid){
+sensorGrid.innerHTML=Array.from({length:6},(_,index)=>{
+const value=Number(fsr[`fsr${index+1}`]||0);
+const percentage=Math.max(0,Math.min(100,value/4095*100));
+
+return `
+<div class="sensor">
+<b>FSR ${index+1}</b>
+<strong>${Math.round(value)}</strong>
+<div class="bar"><i style="width:${percentage}%"></i></div>
+</div>`;
+}).join('');
+}
+
+// MPU6050
+
+const imu=state.imu||{};
+
+['ax','ay','az','gx','gy','gz'].forEach(key=>{
+put(`live-${key}`,num(imu[key],0));
+});
+
+// ACTIVITY RECOGNITION
+
+const activity=state.activity||{};
+
+put('live-activity',activity.label||'Waiting');
+put('insight-activity',activity.label||'Waiting');
+put('home-last-activity',activity.label||'Waiting');
+
+put('home-recent-activity',activity.label||'Waiting for activity');
+
+put(
+'home-recent-time',
+activity.label
+?'Live recognition from NeuroStep'
+:'Live activity updates will appear here'
+);
+
+put('home-recent-status',activity.label?'Recognised':'Waiting');
+put('model-status',activity.label?'Model active':'Waiting for model');
+
+put(
+'live-confidence',
+activity.confidence==null
+?'Confidence unavailable'
+:`Model confidence: ${num(activity.confidence,1)}%`
+);
+
+put(
+'insight-confidence',
+activity.confidence==null?'—':`${num(activity.confidence,1)}%`
+);
+
+put('insight-activity-live',activity.label||'Waiting');
+
+// RISK ENGINE
+
+const risk=state.risk||{};
+const level=String(risk.risk_level||'NOT ASSESSED').toUpperCase();
+
+recordRiskTransition(level,state);
+renderRiskAnalysis(level);
+
+put('insight-risk-status',risk.status||level);
+
+put(
+'insight-risk-score',
+risk.risk_score==null?'—':`${num(risk.risk_score,1)} / 100`
+);
+
+put('insight-pressure',risk.pressure_score==null?'—':num(risk.pressure_score,1));
+put('insight-accel',risk.acceleration_score==null?'—':num(risk.acceleration_score,1));
+put('insight-gyro',risk.gyroscope_score==null?'—':num(risk.gyroscope_score,1));
+
+put(
+'risk-label',
+level==='NOT ASSESSED'?'Awaiting assessment':`${level} indication`
+);
+
+put(
+'risk-desc',
+risk.message||'Waiting for experimental movement-deviation analysis.'
+);
+
+put(
+'risk-score',
+risk.risk_score==null?'—':`${num(risk.risk_score,1)} / 100`
+);
+
+if(el('risk-meter')){
+el('risk-meter').style.width=
+`${Math.max(0,Math.min(100,Number(risk.risk_score)||0))}%`;
+}
+
+// MOTORS
+
+const motors=state.motors||{};
+
+for(let i=1;i<=3;i++){
+const value=motors[`motor${i}`];
+
+renderMotorStatus(`motor${i}`,value);
+renderMotorStatus(`monitor-motor${i}`,value);
+}
+
+checkMotorNotifications(motors);
+
+// SESSION / PRESSURE SUMMARY
+
+put('gait-phase',activity.label||'Waiting');
+
+const values=Object.values(fsr).map(Number);
+
+put(
+'pressure-home',
+`${values.filter(value=>value>0).length} / 6`
+);
+
+put('pattern',activity.label||'Waiting for pressure');
+
+put(
+'pressure-state',
+values.some(value=>value>0)?'Pressure detected':'No pressure detected'
+);
+
+put(
+'total-pressure',
+values.reduce((total,value)=>
+total+(Number.isFinite(value)?value:0),0
+).toFixed(0)
+);
+
+put('haptic-state',state.feedback||'Waiting for motor feedback');
+put('movement-home',state.movement||'Waiting');
+
+captureSessionObservation(state);
+
+// BACKEND NOTIFICATIONS + VIBRATION EVENT TRACKING
+
+const backendAlerts=state.alerts||[];
+
+processVibrationAlerts(backendAlerts);
+
+backendAlerts.forEach(alert=>{
+const type=String(alert.type||'').toUpperCase();
+
+if(
+type!=='VIBRATION_ACTIVATED'&&
+type!=='VIBRATION_STOPPED'
+){
+addLiveAlert(alert);
+}
+});
+
+const empty=el('alerts-empty');
+
+if(empty){
+empty.style.display=alertSeen.size?'none':'block';
+}
+}
+
+// API POLLING
+
+async function poll(){
+try{
+const response=await fetch(`${API_BASE}/api/state`,{cache:'no-store'});
+
+if(!response.ok)throw new Error('API request failed');
+
+const state=await response.json();
+renderState(state);
+
+}catch(error){
+put('device-status','Offline');
+put('device-sub','Python bridge/API not reachable');
+put('bridge-tag','Bridge disconnected');
+
+if(previousConnection===true){
+checkConnectionNotification(false);
+}
+}
+}
+
+poll();
+setInterval(poll,700);
+
+// GAIT SESSION TIMER
+
+let startAt=null;
+let timer=null;
+
+const start=el('session-start');
+const stop=el('session-stop');
+const reset=el('session-reset');
+
+const viewObservations=el('view-observations');
+const observationsCard=el('observations-card');
+const sendToDoctor=el('send-to-doctor');
+
+restoreDoctorReport();
+
+if(start){
+start.onclick=()=>{
+if(startAt)return;
+
+resetRiskEvents();
+sessionObservations=[];
+sessionActive=true;
+sessionStartTime=new Date();
+sessionStopTime=null;
+latestSessionDuration=0;
+
+completedSessionObservations=[];
+completedSessionStartTime=null;
+completedSessionStopTime=null;
+
+startAt=Date.now();
+
+start.disabled=true;
+stop.disabled=false;
+
+if(viewObservations)viewObservations.hidden=true;
+if(sendToDoctor)sendToDoctor.hidden=true;
+if(observationsCard)observationsCard.hidden=true;
+
+put('session-time','00:00');
+put('session-steps','0');
+put('session-abnormal','0');
+
+put('observation-count','0');
+put('observation-duration','00:00');
+put('observation-started','—');
+put('observation-stopped','—');
+
+timer=setInterval(()=>{
+const elapsed=Date.now()-startAt;
+latestSessionDuration=elapsed;
+put('session-time',formatDuration(elapsed));
+},500);
+};
+}
+
+if(stop){
+stop.onclick=()=>{
+if(!sessionActive)return;
+
+clearInterval(timer);
+
+latestSessionDuration=Date.now()-startAt;
+sessionActive=false;
+sessionStopTime=new Date();
+startAt=null;
+
+start.disabled=false;
+stop.disabled=true;
+
+put('session-time',formatDuration(latestSessionDuration));
+put('observation-duration',formatDuration(latestSessionDuration));
+
+put(
+'observation-started',
+sessionStartTime?sessionStartTime.toLocaleString():'—'
+);
+
+put('observation-stopped',sessionStopTime.toLocaleString());
+put('observation-status','Session completed');
+
+renderObservationTable();
+
+completedSessionObservations=sessionObservations.map(item=>({...item}));
+completedSessionStartTime=sessionStartTime;
+completedSessionStopTime=sessionStopTime;
+
+if(viewObservations)viewObservations.hidden=false;
+if(sendToDoctor)sendToDoctor.hidden=false;
+
+if(sessionObservations.length===0){
+createLocalAlert(
+'SESSION_NO_DATA',
+'Session completed without observations',
+'No live API observations were received while this session was running.'
+);
+}else{
+createLocalAlert(
+'SESSION_COMPLETED',
+'Gait session completed',
+`${sessionObservations.length} observations recorded during the session.`
+);
+}
+};
+}
+
+if(reset){
+reset.onclick=()=>{
+clearInterval(timer);
+
+resetRiskEvents();
+sessionActive=false;
+startAt=null;
+
+sessionStartTime=null;
+sessionStopTime=null;
+
+sessionObservations=[];
+completedSessionObservations=[];
+completedSessionStartTime=null;
+completedSessionStopTime=null;
+
+latestSessionDuration=0;
+
+start.disabled=false;
+stop.disabled=true;
+
+put('session-time','00:00');
+put('session-steps','0');
+put('session-abnormal','0');
+
+put('observation-count','0');
+put('observation-duration','00:00');
+put('observation-started','—');
+put('observation-stopped','—');
+
+if(viewObservations)viewObservations.hidden=true;
+if(sendToDoctor)sendToDoctor.hidden=true;
+if(observationsCard)observationsCard.hidden=true;
+
+renderObservationTable();
+};
+}
+
+// SEND COMPLETED SESSION TO DOCTOR'S INSIGHTS
+
+if(sendToDoctor){
+sendToDoctor.addEventListener('click',()=>{
+
+if(!completedSessionObservations.length){
+alert('No recorded observations are available to analyse. Please complete a session with live sensor data first.');
+return;
+}
+
+const observationsCopy=completedSessionObservations.map(item=>({...item}));
+
+const result=analyseClinicalObservations(
+observationsCopy,
+'Recorded session',
+completedSessionStartTime,
+completedSessionStopTime
+);
+
+const report={
+report:{
+status:el('clinical-status')?.textContent||'FURTHER ASSESSMENT',
+summary:el('clinical-summary')?.textContent||'',
+pressure:el('clinical-pressure')?.textContent||'',
+side:el('clinical-side')?.textContent||'',
+regions:el('clinical-regions')?.textContent||'',
+weight:el('clinical-weight')?.textContent||'',
+motion:el('clinical-motion')?.textContent||''
+},
+metadata:{
+createdAt:new Date().toISOString(),
+sessionStarted:completedSessionStartTime?.toISOString()||null,
+sessionStopped:completedSessionStopTime?.toISOString()||null,
+observationCount:observationsCopy.length,
+analysis:result
+}
+};
+
+try{
+localStorage.setItem(DOCTOR_REPORT_KEY,JSON.stringify(report));
+}catch(error){
+console.warn('Doctor report could not be saved locally.',error);
+alert('The report was generated, but the browser could not save it locally. Please check available browser storage.');
+}
+
+const insightsButton=document.querySelector('[data-screen="insights"]');
+if(insightsButton)insightsButton.click();
+
+el('doctor-insights-card')?.scrollIntoView({
+behavior:'smooth',
+block:'start'
+});
+
+createLocalAlert(
+'SESSION_SENT_TO_INSIGHTS',
+'Session sent to Doctor’s Clinical Insights',
+'Completed session data has been used to update the Doctor’s Clinical Insights section.'
+);
+
+alert('Session sent to Doctor’s Clinical Insights.');
+});
+}
+
+// VIEW AND DOWNLOAD OBSERVATIONS
+
+if(viewObservations){
+viewObservations.addEventListener('click',showObservations);
+}
+
+el('hide-observations')?.addEventListener('click',hideObservations);
+
+el('download-observations')?.addEventListener(
+'click',
+downloadSessionCSV
+);
+
+// NEARBY HEALTHCARE SEARCH
+
+const care=el('find-nearby-care');
+
+if(care){
+care.onclick=()=>{
+const status=el('care-location-status');
+
+if(!navigator.geolocation){
+status.textContent='Location unavailable; use the general nearby search links.';
+return;
+}
+
+status.textContent='Requesting location permission…';
+
+navigator.geolocation.getCurrentPosition(
+position=>{
+const latitude=position.coords.latitude;
+const longitude=position.coords.longitude;
+
+const searches={
+ortho:'orthopedic doctor',
+physio:'physiotherapist',
+rehab:'rehabilitation centre',
+hospital:'hospital'
+};
+
+Object.entries(searches).forEach(([key,query])=>{
+const link=el(`care-${key}`);
+
+if(link){
+link.href=
+`https://www.google.com/maps/search/${encodeURIComponent(query)}/@${latitude},${longitude},14z`;
+}
+});
+
+status.textContent=
+'Location received. Choose a category to view nearby results in Maps.';
+},
+()=>{
+status.textContent=
+'Location permission denied/unavailable. General nearby links remain available.';
+},
+{
+timeout:10000,
+maximumAge:60000
+}
+);
+};
+}
+
+</script>
+</body>
+</html>
